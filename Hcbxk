@@ -1,0 +1,140 @@
+
+_G.ENABLED = not _G.ENABLED
+print("Enabled:", _G.ENABLED)
+
+local Players = game:GetService("Players")
+local VIM = game:GetService("VirtualInputManager")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Remove old UI
+local old = PlayerGui:FindFirstChild("whipper")
+if old then old:Destroy() end
+
+-- Run again = turn off
+if not _G.ENABLED then
+    getgenv().auto = false
+    return
+end
+
+-- =========================
+-- Theme
+-- =========================
+local BLUE      = Color3.fromRGB(60, 150, 255)
+local LIGHTBLUE = Color3.fromRGB(140, 200, 255)
+local GREEN     = Color3.fromRGB(100, 255, 160)
+
+-- =========================
+-- Full black screen
+-- =========================
+local gui = Instance.new("ScreenGui")
+gui.Name = "whipper"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 999999
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = PlayerGui
+
+local screen = Instance.new("Frame")
+screen.Size = UDim2.new(1, 0, 1, 0)
+screen.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+screen.BorderSizePixel = 0
+screen.Active = false
+screen.Parent = gui
+
+local function makeLabel(text, size, y, font, color, height)
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, 0, 0, height)
+    l.Position = UDim2.new(0, 0, 0, y)
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.TextColor3 = color
+    l.TextSize = size
+    l.Font = font
+    l.Parent = screen
+    return l
+end
+
+-- W logo
+makeLabel("Heavy", 90, 20, Enum.Font.GothamBlack, BLUE, 100)
+
+-- Name
+makeLabel("Heavy", 38, 125, Enum.Font.GothamBold, Color3.fromRGB(255, 255, 255), 50)
+
+-- Subtitle
+makeLabel("World of Stand - Christmas", 22, 175, Enum.Font.GothamMedium, LIGHTBLUE, 30)
+
+-- Status
+local status = makeLabel("Status: Searching for monsters...", 20, 215, Enum.Font.Gotham, LIGHTBLUE, 30)
+
+-- Farming timer
+local timerLabel = makeLabel("Farming Time: 00:00:00", 20, 250, Enum.Font.Gotham, BLUE, 30)
+
+local function setStatus(text, color)
+    status.Text = text
+    status.TextColor3 = color
+end
+
+-- =========================
+-- Farming timer
+-- =========================
+local startTime = os.clock()
+
+task.spawn(function()
+    while gui.Parent do
+        local elapsed = math.floor(os.clock() - startTime)
+        local h = math.floor(elapsed / 3600)
+        local m = math.floor((elapsed % 3600) / 60)
+        local s = elapsed % 60
+        timerLabel.Text = ("Farming Time: %02d:%02d:%02d"):format(h, m, s)
+        task.wait(1)
+    end
+end)
+
+-- =========================
+-- AUTO FARM
+-- =========================
+local Collection = {}
+
+function Collection:autoFarm()
+    getgenv().auto = true
+    while getgenv().auto do
+        task.wait(0.15)
+        local found = false
+        pcall(function()
+            for _, Hal in pairs(workspace:GetChildren()) do
+                if Hal.Name == "Heat MiserHeat Miser" or Hal.Name == "Holiday Hater" or Hal.Name == "Rebel Elf" or Hal.Name == "Naughty Priest" then
+                    found = true
+                    setStatus("Status: Found! Attacking " .. Hal.Name, GREEN)
+                    repeat
+                        task.wait()
+                        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame =
+                            Hal.HumanoidRootPart.CFrame * CFrame.new(0, 2, 7)
+                        VIM:SendMouseButtonEvent(100, 100, 0, true, game, 0)
+                        task.wait(0.05)
+                        VIM:SendMouseButtonEvent(100, 100, 0, false, game, 0)
+                    until Hal.Humanoid.Health <= 0
+                end
+            end
+        end)
+        if not found then
+            setStatus("Status: Searching for monsters...", LIGHTBLUE)
+        end
+    end
+end
+
+
+
+function Collection:autohook()
+	
+		pcall(function ()
+		 fireproximityprompt(workspace.Christmas.PresentManager.PresentSpawns[math.random(1, 100)].BigPresent.ProximityPrompt)
+		end)
+
+end
+
+task.spawn(function()
+    Collection:autoFarm()
+	Collection:autohook()
+end)
