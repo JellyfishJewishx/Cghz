@@ -1,4 +1,8 @@
 
+
+
+
+
 _G.ENABLED = not _G.ENABLED
 print("Enabled:", _G.ENABLED)
 
@@ -127,11 +131,14 @@ end
 
 
 function Collection:autohook()
-	
+	while task.wait(0.1) do
+        
+    
 		pcall(function ()
-		 fireproximityprompt(workspace.Christmas.PresentManager.PresentSpawns[math.random(1, 100)].BigPresent.ProximityPrompt)
+		 fireproximityprompt(workspace.Christmas.PresentManager.PresentSpawns["1"].BigPresent.ProximityPrompt)
+          fireproximityprompt(workspace.Christmas.PresentManager.PresentSpawns["2"].BigPresent.ProximityPrompt)
 		end)
-
+    end
 end
 
 task.spawn(function()
